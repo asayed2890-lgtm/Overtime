@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>حاسبة الوقت الإضافي</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    padding: 12px;
+    padding-bottom: 40px;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .header {
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 18px 16px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.18);
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .summary-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .salary-box {
+    margin-bottom: 14px;
+  }
+  .salary-box label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+  .salary-box input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 20px;
+    font-weight: 700;
+    border: 2px solid #94a3b8;
+    border-radius: 10px;
+    text-align: center;
+    color: #0f172a;
+    background: #f8fafc;
+  }
+  .salary-box input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #ffffff;
+  }
+  .totals-row {
+    display: flex;
+    gap: 10px;
+  }
+  .total-item {
+    flex: 1;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .total-item.money {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+  .total-item span {
+    display: block;
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .total-item strong {
+    font-size: 21px;
+    color: #1e3a8a;
+  }
+  .total-item.money strong {
+    color: #047857;
+  }
+  .table-card {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+  }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 8px;
+    text-align: center;
+    border-bottom: 2px solid #0f172a;
+  }
+  td {
+    padding: 10px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+  .day-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 4px;
+    min-height: 18px;
+  }
+  input[type="date"], select {
+    width: 100%;
+    padding: 10px 6px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  input[type="date"]:focus, select:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+  .hours-cell {
+    font-size: 17px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .amount-cell {
+    font-size: 17px;
+    font-weight: 700;
+    color: #047857;
+  }
+  .del-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-add {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+  .btn-clear {
+    background: #ffffff;
+    color: #dc2626;
+    border: 1.5px solid #fecaca;
+    font-size: 15px;
+    padding: 11px;
+  }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>حاسبة بدل الوقت الإضافي</h1>
+    <p>تعمل بدون إنترنت وتحفظ بياناتك تلقائياً</p>
+  </div>
+
+  <div class="summary-card">
+    <div class="salary-box">
+      <label for="salaryInput">المرتب الشهري (جنيه):</label>
+      <input type="number" id="salaryInput" inputmode="decimal" placeholder="اكتب المرتب هنا..." oninput="saveAndCalc()">
+    </div>
+    <div class="totals-row">
+      <div class="total-item">
+        <span>إجمالي الساعات</span>
+        <strong id="totalHours">0</strong>
+      </div>
+      <div class="total-item money">
+        <span>إجمالي المستحق</span>
+        <strong id="totalPay">0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 32%;">اليوم والتاريخ</th>
+            <th style="width: 30%;">نوع الإضافي</th>
+            <th style="width: 15%;">الساعات</th>
+            <th style="width: 17%;">المبلغ</th>
+            <th style="width: 6%;">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-add" onclick="addRow()">+ إضافة يوم جديد</button>
+    <button class="btn btn-clear" onclick="clearAll()">مسح كل البيانات والبدء من جديد</button>
+  </div>
+
+  <div class="note">المعادلة المستخدمة: (عدد الساعات × المرتب) ÷ 210</div>
+</div>
+
+<script>
+  const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  let rows = [];
+
+  function getDayName(dateStr) {
+    if (!dateStr) return 'اختر التاريخ';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return '';
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return DAYS_AR[d.getDay()] || '';
+  }
+
+  function getHoursForType(type) {
+    if (type === 'سهرة نهاري') return 4.725;
+    if (type === 'يوم اضافي') return 23;
+    if (type === 'روحت 4' || type === 'اجازة') return 0;
+    return 0;
+  }
+
+  function loadData() {
+    try {
+      const savedSalary = localStorage.getItem('ot_simple_salary');
+      if (savedSalary) document.getElementById('salaryInput').value = savedSalary;
+      const savedRows = localStorage.getItem('ot_simple_rows');
+      if (savedRows) {
+        rows = JSON.parse(savedRows);
+      }
+    } catch (e) {}
+
+    if (!rows || rows.length === 0) {
+      rows = [
+        { date: '', type: '' },
+        { date: '', type: '' },
+        { date: '', type: '' }
+      ];
+    }
+    render();
+  }
+
+  function saveAndCalc() {
+    const salary = parseFloat(document.getElementById('salaryInput').value) || 0;
+    try {
+      localStorage.setItem('ot_simple_salary', document.getElementById('salaryInput').value);
+      localStorage.setItem('ot_simple_rows', JSON.stringify(rows));
+    } catch (e) {}
+
+    let sumHours = 0;
+    let sumPay = 0;
+
+    rows.forEach((row, index) => {
+      const hours = getHoursForType(row.type);
+      const pay = (hours * salary) / 210;
+      sumHours += hours;
+      sumPay += pay;
+
+      const dayEl = document.getElementById('day-' + index);
+      const hrsEl = document.getElementById('hrs-' + index);
+      const payEl = document.getElementById('pay-' + index);
+
+      if (dayEl) dayEl.textContent = getDayName(row.date);
+      if (hrsEl) hrsEl.textContent = row.type ? hours : '-';
+      if (payEl) payEl.textContent = row.type ? pay.toFixed(2) : '0.00';
+    });
+
+    document.getElementById('totalHours').textContent = Number(sumHours.toFixed(3));
+    document.getElementById('totalPay').textContent = sumPay.toFixed(2);
+  }
+
+  function updateDate(index, val) {
+    rows[index].date = val;
+    saveAndCalc();
+  }
+
+  function updateType(index, val) {
+    rows[index].type = val;
+    saveAndCalc();
+  }
+
+  function addRow() {
+    rows.push({ date: '', type: '' });
+    render();
+  }
+
+  function deleteRow(index) {
+    if (rows.length === 1) {
+      rows[0] = { date: '', type: '' };
+    } else {
+      rows.splice(index, 1);
+    }
+    render();
+  }
+
+  function clearAll() {
+    if (confirm('هل أنت متأكد من مسح جميع الأيام المسجلة؟')) {
+      rows = [{ date: '', type: '' }, { date: '', type: '' }, { date: '', type: '' }];
+      render();
+    }
+  }
+
+  function render() {
+    const tbody = document.getElementById('rowsBody');
+    tbody.innerHTML = '';
+
+    rows.forEach((row, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <span class="day-label" id="day-${index}">${getDayName(row.date)}</span>
+          <input type="date" value="${row.date}" onchange="updateDate(${index}, this.value)">
+        </td>
+        <td>
+          <select onchange="updateType(${index}, this.value)">
+            <option value="" ${row.type === '' ? 'selected' : ''}>-- اختر --</option>
+            <option value="سهرة نهاري" ${row.type === 'سهرة نهاري' ? 'selected' : ''}>سهرة نهاري</option>
+            <option value="يوم اضافي" ${row.type === 'يوم اضافي' ? 'selected' : ''}>يوم اضافي</option>
+            <option value="روحت 4" ${row.type === 'روحت 4' ? 'selected' : ''}>روحت ٤</option>
+            <option value="اجازة" ${row.type === 'اجازة' ? 'selected' : ''}>إجازة</option>
+          </select>
+        </td>
+        <td class="hours-cell" id="hrs-${index}">-</td>
+        <td class="amount-cell" id="pay-${index}">0.00</td>
+        <td>
+          <button class="del-btn" onclick="deleteRow(${index})" title="حذف">×</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    saveAndCalc();
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
